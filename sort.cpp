@@ -115,19 +115,47 @@ void QuickSortRandom(vector<int>& A) { // wrapper
     QuickSortRandom(A, 0, A.size()-1);
 }
 
+void QuickSortT(vector<int>& A, int sx, int dx, const int L) {
+    if (sx  < dx - (L - 1)) { // dx - sx + 1 > L <=> sx  < dx - (L -1) ci sono dx - sx + 1 elementi da ordinare e vogliamo che siano più di L
+        int pivot = random(sx, dx); 
+        int rango = Distribuzione(A, sx, pivot, dx);
+        QuickSortT(A, sx, rango - 1, L); // magia dell'induzione/ricorsione
+        QuickSortT(A, rango + 1, dx, L );
+    }
+}
+
+
+int log2(int n){ // ceil(log_2 (n))
+    int i = 1;
+    int p = 2;
+    while (p < n) {
+        p *= 2;
+        ++i;
+    }
+    return i;
+}
+
+void HybridSort(vector<int>& A) { 
+    int L = 4 * log2(A.size());  // QS normale per L = 1; insertion normale per L = A.size()
+    QuickSortT(A, 0, A.size()-1, L); // costo medio O(n log n)
+    insertionSort(A); // costo O(n L) al caso pessimo
+}
+
+
 int main(){
     auto mediaS = 0;
     auto mediaI = 0;
 
     //for (int i = 2; i < 2002; i++){
-    int n = 40000;
-    int a = -100;
-    int b = 100;
+    int n = 20000;
+    int a = -10000;
+    int b = 10000;
 
     vector<int> A=generaArray(n, a, b);
     vector<int> B=A;
     vector<int> C=A;
     vector<int> D=A;
+    vector<int> E=A;
     
     auto start2 = high_resolution_clock::now();
     selectionSort(A);
@@ -152,4 +180,10 @@ int main(){
     auto end4 = high_resolution_clock::now();
     auto durata4 = duration_cast<milliseconds>(end4 - start4);
     cout << "Tempo quick sort random: " << durata4.count() << " millisecondi" << endl;
+
+    auto start5 = high_resolution_clock::now();
+    HybridSort(E);
+    auto end5 = high_resolution_clock::now();
+    auto durata5 = duration_cast<milliseconds>(end5 - start5);
+    cout << "Tempo hybrid sort: " << durata5.count() << " millisecondi" << endl;
 }
