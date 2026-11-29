@@ -7,7 +7,7 @@ using namespace std;
 using namespace chrono;
 
 
-bool verificaOrdinamento(const vector<int>& A){ // Theta(n)
+bool verificaOrdinamento1(const vector<int>& A){ // Theta(n)
     bool risultato = true; // elemento neutro rispetto all'and logico &&
     for (auto i = 0; i + 1 < A.size(); ++i){
         risultato = risultato && A[i] <= A[i+1];
@@ -58,6 +58,62 @@ void insertionSort(vector<int>& A){
     }
 }
 
+//Quicksort
+
+int Distribuzione(vector<int>& A, int sx, int px, int dx) {
+    if (px != dx)
+        swap(A[px], A[dx]);
+    int i = sx;
+    int j = dx - 1;
+    while (i <= j) {
+        while (i <= j && A[i] <= A[dx])
+            i++;
+        while (i <= j && A[j] >= A[dx])
+            j--;
+        if (i < j)
+            swap(A[i], A[j]);
+    }
+    if (i != dx)
+        swap(A[i], A[dx]);
+    return i;
+}
+
+void QuickSortDeterministico(vector<int>& A, int sx, int dx) {
+    if (sx < dx) {
+        int pivot = dx; 
+        // cout << "---> sx = " << sx << " dx = " << dx << endl;
+        // cout << "prima: ";
+        // stampaArray(A, sx, dx);
+        int rango = Distribuzione(A, sx, pivot, dx);
+        // cout << "dopo: ";
+        // stampaArray(A, sx, dx);
+        QuickSortDeterministico(A, sx, rango - 1); // magia dell'induzione/ricorsione
+        QuickSortDeterministico(A, rango + 1, dx);
+    }
+}
+
+void QuickSortDeterministico(vector<int>& A) { // wrapper
+    QuickSortDeterministico(A, 0, A.size()-1);
+}
+
+
+void QuickSortRandom(vector<int>& A, int sx, int dx) {
+    if (sx < dx) {
+        int pivot = random(sx, dx); 
+        // cout << "---> sx = " << sx << " dx = " << dx << "valore pivot = " << A[pivot] << endl;
+        // cout << "prima: ";
+        // stampaArray(A, sx, dx);
+        int rango = Distribuzione(A, sx, pivot, dx);
+        // cout << "dopo: ";
+        // stampaArray(A, sx, dx);
+        QuickSortRandom(A, sx, rango - 1); // magia dell'induzione/ricorsione
+        QuickSortRandom(A, rango + 1, dx);
+    }
+}
+
+void QuickSortRandom(vector<int>& A) { // wrapper
+    QuickSortRandom(A, 0, A.size()-1);
+}
 
 int main(){
     auto mediaS = 0;
@@ -70,6 +126,8 @@ int main(){
 
     vector<int> A=generaArray(n, a, b);
     vector<int> B=A;
+    vector<int> C=A;
+    vector<int> D=A;
     
     auto start2 = high_resolution_clock::now();
     selectionSort(A);
@@ -83,9 +141,15 @@ int main(){
     auto durata1 = duration_cast<milliseconds>(end1 - start1);
     cout << "Tempo insertionSort: " << durata1.count() << " millisecondi" << endl;
 
-    //mediaS += durata2.count();
-    //mediaI += durata1.count();
-    //}
-    //cout << "Media selection sort: " << mediaS/2000.0 << " nanosecondi" << endl;
-    //cout << "Media insertion sort: " << mediaI/2000.0 << " nanosecondi" << endl;
+    auto start3 = high_resolution_clock::now();
+    QuickSortDeterministico(C);
+    auto end3 = high_resolution_clock::now();
+    auto durata3 = duration_cast<milliseconds>(end3 - start3);
+    cout << "Tempo quick sort deterministico: " << durata3.count() << " millisecondi" << endl;
+
+    auto start4 = high_resolution_clock::now();
+    QuickSortRandom(D);
+    auto end4 = high_resolution_clock::now();
+    auto durata4 = duration_cast<milliseconds>(end4 - start4);
+    cout << "Tempo quick sort random: " << durata4.count() << " millisecondi" << endl;
 }
