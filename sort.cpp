@@ -6,6 +6,28 @@
 using namespace std;
 using namespace chrono;
 
+
+bool verificaOrdinamento(const vector<int>& A){ // Theta(n)
+    bool risultato = true; // elemento neutro rispetto all'and logico &&
+    for (auto i = 0; i + 1 < A.size(); ++i){
+        risultato = risultato && A[i] <= A[i+1];
+    }
+    return risultato;    
+}
+
+bool verificaOrdinamento2(const vector<int>& A){ // O(n)
+    for (auto i = 0; i + 1 < A.size(); ++i){
+        if (A[i] > A[i+1]) return false;
+    }
+    return true;    
+}
+
+bool verificaOrdinamento3(const vector<int>& A){ // O(n)
+    auto i = 0; 
+    while (i + 1 < A.size() && A[i] <= A[i+1]) ++i;
+    return i + 1 >= A.size();    
+}
+
 void selectionSort(vector<int>& A){
     for (auto i = 0; i < A.size()-1; ++i){
         // cerca il minimo in A[i.. n-1] dove n = A.size()
@@ -38,8 +60,8 @@ void insertionSort(vector<int>& A){
 
 
 int main(){
-    auto mediaS = 0LL;
-    auto mediaI = 0LL;
+    auto mediaS = 0;
+    auto mediaI = 0;
 
     //for (int i = 2; i < 2002; i++){
     int n = 40000;
