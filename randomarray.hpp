@@ -22,4 +22,12 @@ inline std::vector<int> generaArray(int n, int min, int max) {
     return A;
 }
 
+int random(int a, int b){ // restituisce un numero random in [a..b]
+    static random_device rd;  // per inizializzare il generatore
+    static mt19937 gen(rd()); // static evita di creare ogni volta il generatore a ogni chiamata 
+    uniform_int_distribution<int> dist(a, b);
+
+    return dist(gen);
+}
+
 #endif
