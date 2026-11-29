@@ -1,132 +1,69 @@
-
 #include <iostream>
 #include <vector>
-#include <string>
-#include <random>
 #include <chrono>
-
+#include <random>
+#include "/home/frani/progetti/progetto-info/randomarray.hpp"
 using namespace std;
+using namespace chrono;
 
-// Restituisce un numero casuale nell'intervallo [a, b]
-int numeroCasuale(int a, int b) {
-    static random_device rd;
-    static mt19937 gen(rd());
-
-    uniform_int_distribution<int> dist(a, b);
-    return dist(gen);
-}
-
-// Genera un vettore di n numeri casuali
-vector<int> generaArrayCasuale(
-    int n, int minVal = -100, int maxVal = 100
-) {
-    vector<int> A(n);
-
-    for (int i = 0; i < n; i++) {
-        A[i] = numeroCasuale(minVal, maxVal);
-    }
-
-    return A;
-}
-
-// Stampa il vettore
-void printArray(const vector<int>& B) {
-    for (auto x : B) {
-        cout << x << " ";
-    }
-    cout << endl;
-}
-
-// Selection sort
-void selectionSort(vector<int>& A) {
-    for (size_t i = 0; i + 1 < A.size(); i++) {
-        size_t indiceMinimo = i;
-
-        for (size_t j = i + 1; j < A.size(); j++) {
-            if (A[j] < A[indiceMinimo]) {
+void selectionSort(vector<int>& A){
+    for (auto i = 0; i < A.size()-1; ++i){
+        // cerca il minimo in A[i.. n-1] dove n = A.size()
+        auto minimo = A[i];
+        auto indiceMinimo = i;
+        for (auto j = i + 1; j < A.size(); ++j){
+            if (minimo > A[j]){
+                minimo = A[j];
                 indiceMinimo = j;
             }
         }
-
-        if (indiceMinimo != i) {
-            swap(A[i], A[indiceMinimo]);
-        }
+        // scambia A[i] con minimo = A[indiceMinimo], va fatto nell'ordine giusto
+        A[indiceMinimo] = A[i];
+        A[i] = minimo;
     }
 }
 
-// Insertion sort
-void insertionSort(vector<int>& A) {
-    for (size_t i = 1; i < A.size(); i++) {
+
+void insertionSort(vector<int>& A){
+    for (auto i = 1; i < A.size(); ++i){
         auto t = A[i];
-        size_t j = i;
-
-        while (j > 0 && A[j - 1] > t) {
-            A[j] = A[j - 1];
-            j--;
+        auto j = i;
+        while (j > 0 && A[j-1] > t){
+            A[j] = A[j-1];
+            --j;
         }
-
         A[j] = t;
     }
 }
 
-int main() {
-    constexpr int N = 100;
 
-    vector<int> A = generaArrayCasuale(N);
+int main(){
+    auto mediaS = 0LL;
+    auto mediaI = 0LL;
 
-    // Stampa il vettore iniziale solo se N < 100
-    if (N < 100) {
-        cout << "Vettore iniziale: ";
-        printArray(A);
-    }
+    //for (int i = 2; i < 2002; i++){
+    int n = 40000;
+    int a = -100;
+    int b = 100;
 
-    // Puntatore a una funzione di ordinamento
-    using FuncPtr = void (*)(vector<int>&);
+    vector<int> A=generaArray(n, a, b);
+    vector<int> B=A;
+    
+    auto start2 = high_resolution_clock::now();
+    selectionSort(A);
+    auto end2 = high_resolution_clock::now();
+    auto durata2 = duration_cast<milliseconds>(end2 - start2);
+    cout << "Tempo selection sort: " << durata2.count() << " millisecondi" << endl;
 
-    const vector<FuncPtr> funzioni = {
-        insertionSort,
-        selectionSort
-    };
+    auto start1 = high_resolution_clock::now();
+    insertionSort(B);
+    auto end1 = high_resolution_clock::now();
+    auto durata1 = duration_cast<milliseconds>(end1 - start1);
+    cout << "Tempo insertionSort: " << durata1.count() << " millisecondi" << endl;
 
-    const vector<string> complessita = {
-        "O(n^2) medio e pessimo, O(n) migliore",
-        "O(n^2) in tutti i casi"
-    };
-
-    // Esegue e misura entrambi gli algoritmi
-    for (size_t i = 0; i < funzioni.size(); i++) {
-        vector<int> B = A;  // Copia il vettore originale
-
-        const auto f = funzioni[i];
-        const auto& costo = complessita[i];
-
-        auto start = chrono::steady_clock::now();
-
-        f(B);
-
-        auto stop = chrono::steady_clock::now();
-
-        auto durata = chrono::duration_cast<
-            chrono::microseconds
-        >(stop - start);
-
-        cout << "Ordinamento (" << costo << "): "
-             << durata.count()
-             << " microsecondi" << endl;
-
-        // Verifica che il vettore sia ordinato
-        bool ordinato = true;
-
-        for (size_t j = 1; j < B.size(); j++) {
-            if (B[j - 1] > B[j]) {
-                ordinato = false;
-                break;
-            }
-        }
-
-        cout << "Vettore ordinato correttamente: "
-             << (ordinato ? "si" : "no") << endl;
-    }
-
-    return 0;
+    //mediaS += durata2.count();
+    //mediaI += durata1.count();
+    //}
+    //cout << "Media selection sort: " << mediaS/2000.0 << " nanosecondi" << endl;
+    //cout << "Media insertion sort: " << mediaI/2000.0 << " nanosecondi" << endl;
 }
